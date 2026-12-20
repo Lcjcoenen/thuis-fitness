@@ -1,11 +1,12 @@
 // Service worker: de app werkt ook zonder internet.
 // Verhoog VERSIE bij elke nieuwe uitrol, dan halen toestellen de nieuwe bestanden op.
 // Video's gaan niet via deze cache: die bewaart de browser zelf (zie firebase.json, Cache-Control).
-const VERSIE = 'tf-v2';
+const VERSIE = 'tf-v3';
 const BESTANDEN = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/plates.js', 'js/chart.js',
-  'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png', 'icons/favicon-32.png',
   'fonts/manrope-latin-500-normal.woff2', 'fonts/manrope-latin-600-normal.woff2',
   'fonts/manrope-latin-700-normal.woff2', 'fonts/manrope-latin-800-normal.woff2',
 ];
