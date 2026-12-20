@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thuis fitness</title>
+  <meta name="description" content="Persoonlijke trainingsapp. Gegevens blijven op dit toestel.">
+  <meta name="theme-color" content="#7B4DFF">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main id="main"></main>
+  <div id="melding" role="status" hidden></div>
+  <nav class="tabs" aria-label="Hoofdmenu">
+    <a class="tab" data-tab="training" href="#/training"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Training</a>
+    <a class="tab" data-tab="oefeningen" href="#/oefeningen"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/></svg>Oefeningen</a>
+    <a class="tab" data-tab="voortgang" href="#/voortgang"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/></svg>Voortgang</a>
+    <a class="tab" data-tab="calculator" href="#/calculator"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>Schijven</a>
+    <a class="tab" data-tab="instellingen" href="#/instellingen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Instellingen</a>
+  </nav>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

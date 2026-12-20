@@ -1,0 +1,16 @@
+{
+  "name": "Thuis fitness",
+  "short_name": "Fitness",
+  "description": "Persoonlijke trainingsapp. Gegevens blijven op dit toestel.",
+  "lang": "nl",
+  "start_url": "./#/training",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF7FF",
+  "theme_color": "#7B4DFF",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
