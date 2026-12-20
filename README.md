@@ -27,14 +27,12 @@ python3 -m http.server 8080
 
 ## Online zetten (Firebase Hosting)
 
-Eenmalig: maak een Firebase-project aan en installeer de Firebase CLI.
+Dit gaat automatisch. Bij elke wijziging op `main` zet GitHub de app online
+(zie `.github/workflows/uitrollen.yml`). Je ziet het resultaat op het tabblad **Actions** in GitHub.
 
-```sh
-npm install -g firebase-tools
-firebase login
-firebase use --add        # kies je Firebase-project
-firebase deploy --only hosting
-```
+- Firebase-project: `thuis-fitness`
+- Adres: https://thuis-fitness.web.app
+- De sleutel staat als geheim `FIREBASE_SERVICE_ACCOUNT` in de GitHub-repository (Settings → Secrets and variables → Actions).
 
 Bij elke nieuwe versie: verhoog `VERSIE` in `sw.js`, zodat toestellen de nieuwe bestanden ophalen.
 

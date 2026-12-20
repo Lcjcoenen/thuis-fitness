@@ -1,0 +1,26 @@
+# Zet de app automatisch online op Firebase Hosting bij elke wijziging op main.
+# De sleutel staat als geheim FIREBASE_SERVICE_ACCOUNT in de GitHub-repository.
+name: Online zetten (Firebase Hosting)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # ook met de hand te starten via het tabblad Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-live
+  cancel-in-progress: false
+
+jobs:
+  uitrollen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: thuis-fitness
+          channelId: live
