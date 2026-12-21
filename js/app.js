@@ -66,7 +66,7 @@ function schemaTraining(naam) {
       const o = oefening(r.id), v = r.rol === 'warm' ? {} : voorstel(r, S.trainingen);
       const sets = r.rol === 'warm' ? [{ min: r.min }]
         : Array.from({ length: r.sets }, () => (o.type === 'gewicht' && v.kg != null ? { kg: v.kg } : {}));
-      return { id: r.id, sets, doel: { ...r, kg: v.kg, reden: v.reden, zwaarder: !!v.zwaarder, knieRem: !!v.knieRem } };
+      return { id: r.id, sets, doel: { ...r, kg: v.kg, reden: v.reden, zwaarder: !!v.zwaarder } };
     }),
   };
   opslaan();
@@ -116,7 +116,7 @@ function viewTraining() {
     <h2>Laatste trainingen</h2>
     ${laatste.length ? laatste.map((t) => `
       <div class="kaart">
-        <div class="rij"><strong>${datum(t.start)}${t.sessie ? ` · training ${t.sessie}` : ''}</strong>${t.knie != null ? `<span class="knie k${knieKlasse(t.knie)}">knie ${t.knie}/10</span>` : ''}</div>
+        <div class="rij"><strong>${datum(t.start)}${t.sessie ? ` · training ${t.sessie}` : ''}</strong></div>
         <p class="sub">${t.oefeningen.map((x) => esc(oefening(x.id)?.naam || x.id)).join(', ') || 'Geen oefeningen'}</p>
         ${t.notitie ? `<p class="sub">“${esc(t.notitie)}”</p>` : ''}
       </div>`).join('') : '<p class="leeg">Nog geen trainingen. Start je eerste training hierboven.</p>'}`;
@@ -138,9 +138,7 @@ function viewTraining() {
     </div>
     <dialog id="afrond">
       <form method="dialog">
-        <h2>Hoe voelde je knie?</h2>
-        <p class="sub">0 = geen pijn, 10 = ergste pijn</p>
-        <div class="schaal">${Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="knie" value="${i}" ${i === 0 ? 'required' : ''}><span class="k${knieKlasse(i)}">${i}</span></label>`).join('')}</div>
+        <h2>Training afronden</h2>
         <label class="veld"><span>Notitie (mag leeg blijven)</span><textarea name="notitie" rows="2"></textarea></label>
         <div class="knoppen"><button class="knop" value="ok">Opslaan</button><button class="knop licht" value="terug" formnovalidate>Terug</button></div>
       </form>
@@ -150,7 +148,7 @@ function oefKaart(x, i) {
   const o = oefening(x.id);
   const vorig = vorigeSets(x.id);
   const kols = o.type === 'tijd' ? ['min'] : o.type === 'sec' ? ['sec'] : o.type === 'herhalingen' ? ['reps'] : ['kg', 'reps'];
-  const kop = { kg: o.kgPer === 'dumbbell' ? 'kg p/st' : 'kg', reps: o.id === 'dead-bug' ? 'per kant' : 'herh.', min: 'minuten', sec: 'seconden' };
+  const kop = { kg: o.kgPer === 'dumbbell' ? 'kg p/st' : 'kg', reps: o.telPerKant ? 'per kant' : 'herh.', min: 'minuten', sec: o.telPerKant ? 'sec. per kant' : 'seconden' };
   const D = x.doel;
   const plek = (k) => (D && k !== 'kg' ? (D.min === D.max ? String(D.min) : `${D.min}–${D.max}`) : '');
   const rust = D?.rust || S.instellingen.rustSec;
@@ -158,8 +156,7 @@ function oefKaart(x, i) {
   <div class="kaart" data-i="${i}">
     <div class="rij"><a href="#/oefening/${o.id}"><strong>${o.naam}</strong></a><button class="icoon" data-actie="verwijder-oef" aria-label="Oefening verwijderen">✕</button></div>
     ${D ? `<p class="doel">Doel: <b>${bereikTekst(D)}</b>${D.kg != null ? ` · <b>${nl(D.kg)} kg${o.kgPer === 'dumbbell' ? ' per dumbbell' : ''}</b>` : ''}</p>` : ''}
-    ${D?.reden ? `<p class="reden ${D.zwaarder ? 'omhoog' : D.knieRem ? 'rem' : ''}">${esc(D.reden)}</p>` : ''}
-    ${o.knie ? `<p class="waarschuwing">${o.knie}</p>` : ''}
+    ${D?.reden ? `<p class="reden ${D.zwaarder ? 'omhoog' : ''}">${esc(D.reden)}</p>` : ''}
     ${vorig ? `<p class="sub">Vorige keer (${datum(vorig.datum, { day: 'numeric', month: 'short' })}): ${vorig.sets.map((s) => setTekst(o, s)).join(' · ')}</p>` : ''}
     <table class="sets">
       <thead><tr><th>Set</th>${kols.map((k) => `<th>${kop[k]}</th>`).join('')}<th></th></tr></thead>
@@ -215,7 +212,7 @@ bind.training = () => {
   if (dlg) dlg.onclose = () => {
     if (dlg.returnValue !== 'ok') return;
     const f = new FormData(dlg.querySelector('form'));
-    const t = { ...S.actief, eind: new Date().toISOString(), knie: Number(f.get('knie')), notitie: String(f.get('notitie') || '').trim() };
+    const t = { ...S.actief, eind: new Date().toISOString(), notitie: String(f.get('notitie') || '').trim() };
     // alleen sets bewaren die echt gedaan zijn (herhalingen, minuten of seconden ingevuld)
     t.oefeningen = t.oefeningen.map((x) => ({ ...x, sets: x.sets.filter((s) => s.reps != null || s.min != null || s.sec != null) }))
       .filter((x) => x.sets.length);
@@ -223,7 +220,6 @@ bind.training = () => {
     opslaan(); melding('Training opgeslagen.'); render();
   };
 };
-const knieKlasse = (k) => (k <= 2 ? 'goed' : k <= 5 ? 'matig' : 'slecht');
 
 // ---- rusttimer (eindtijd in geheugen; overleeft het opnieuw tekenen)
 let timerEind = 0, timerIv = null;
@@ -255,7 +251,7 @@ function viewOefeningen() {
   return `<h1>Oefeningen</h1>
   ${CATEGORIEEN.map((c) => `<h2>${c}</h2>${OEFENINGEN.filter((o) => o.categorie === c).map((o) => `
     <a class="kaart link" href="#/oefening/${o.id}">
-      <div class="rij"><strong>${o.naam}</strong>${o.knie ? '<span class="label let">let op knie</span>' : ''}</div>
+      <div class="rij"><strong>${o.naam}</strong></div>
       <p class="sub">${o.materiaal}</p>
     </a>`).join('')}`).join('')}`;
 }
@@ -270,13 +266,12 @@ function viewOefening(id) {
     <video src="videos/${o.id}.mp4" controls playsinline loop preload="metadata"></video>
     <p class="leeg" hidden>Nog geen video. Zet een bestand <code>videos/${o.id}.mp4</code> in de app.</p>
   </div>
-  ${o.knie ? `<p class="waarschuwing">${o.knie}</p>` : ''}
   <p class="sub">Materiaal: ${o.materiaal}</p>
   <h2>Zo doe je het</h2>
   <ol>${o.uitvoering.map((s) => `<li>${s}</li>`).join('')}</ol>
   <h2>Let op</h2>
   <ul>${o.aandacht.map((s) => `<li>${s}</li>`).join('')}</ul>
-  <p class="sub">Sets en herhalingen stelt je schema voor. Bespreek ze met je fysiotherapeut.</p>
+  <p class="sub">Sets en herhalingen stelt je schema voor.</p>
   <h2>Geschiedenis</h2>
   ${hist.length ? hist.slice(-8).reverse().map((t) => `<p>${datum(t.start, { day: 'numeric', month: 'short' })}: ${t.oefeningen.find((x) => x.id === id).sets.map((s) => setTekst(o, s)).join(' · ')}</p>`).join('') : '<p class="leeg">Nog niet gedaan.</p>'}`;
 }
@@ -288,7 +283,6 @@ bind.oefening = () => {
 // ------------------------------------------------------------------ voortgang
 let gekozenOef = '';
 function viewVoortgang() {
-  const knie = S.trainingen.filter((t) => t.knie != null).map((t) => ({ x: new Date(t.start), y: t.knie }));
   const gedaan = OEFENINGEN.filter((o) => S.trainingen.some((t) => t.oefeningen.some((x) => x.id === o.id && x.sets.length)));
   if (!gedaan.some((o) => o.id === gekozenOef)) gekozenOef = gedaan[0]?.id || '';
   const o = oefening(gekozenOef);
@@ -307,8 +301,6 @@ function viewVoortgang() {
     grafiek = lijnGrafiek(punten, { label: o.naam, eenheid, min: 0 });
   }
   return `<h1>Voortgang</h1>
-  <h2>Kniescore</h2><p class="sub">0 = geen pijn, 10 = ergste pijn</p>
-  ${lijnGrafiek(knie, { label: 'Kniescore', eenheid: '/10', min: 0, max: 10 })}
   <h2>Per oefening</h2>
   ${gedaan.length ? `<label class="veld"><span>Oefening</span><select id="kies-oef">${gedaan.map((x) => `<option value="${x.id}" ${x.id === gekozenOef ? 'selected' : ''}>${x.naam}</option>`).join('')}</select></label>
   <p class="sub">${uitleg}</p>${grafiek}` : '<p class="leeg">Nog geen gegevens.</p>'}
@@ -368,7 +360,7 @@ function viewSchema() {
   <h2>Zo ziet je schema eruit</h2>
   <p class="sub">Full body, training A en B wisselen elkaar af. ${P.perWeek}× per week.</p>
   ${sessie('A')}${sessie('B')}
-  <p class="sub">Haal je bij alle sets het hoogste aantal herhalingen? Dan stelt de app de volgende keer de kleinste stap zwaarder voor. Oefeningen die je knie belasten worden niet zwaarder als je kniescore vorige keer 4 of hoger was. Bespreek het schema met je fysiotherapeut.</p>`;
+  <p class="sub">Haal je bij alle sets het hoogste aantal herhalingen? Dan stelt de app de volgende keer de kleinste stap zwaarder voor.</p>`;
 }
 bind.schema = () => {
   const f = $('#profiel');

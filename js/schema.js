@@ -1,7 +1,7 @@
 // Schemagenerator. Maakt full-body trainingen A en B die elkaar afwisselen.
 // Uitgangspunten (zie README): alle grote spiergroepen minstens 2x per week (Beweegrichtlijnen 2017, ACSM),
 // startpunt 8-12 herhalingen (ACSM). Vooruitgang: "dubbele progressie" -
-// haal je bij alle sets het hoogste aantal herhalingen, dan de volgende keer de kleinste stap zwaarder.
+// haal je bij alle sets het hoogste aantal herhalingen, dan de volgende keer de kleinste stap zwaarder (2,5 kg).
 import { oefening } from './data.js';
 
 export const DOELEN = {
@@ -12,23 +12,26 @@ export const DOELEN = {
 
 // volgorde = prioriteit; bij een kortere training vallen de laatste oefeningen weg
 // bereik: vast aantal herhalingen/seconden voor die oefening (anders volgt het uit het doel)
+// A en B samen trainen alle grote spiergroepen; met squatrek en olympische halterstang
 const SJABLONEN = {
   A: [
-    ['squat-naar-de-bank', 'hoofd'],
-    ['dumbbell-bankdrukken', 'hoofd'],
-    ['roemeense-deadlift', 'hoofd'],
-    ['optrekken-band', 'hoofd', [5, 10]],
-    ['gestrekt-been-heffen', 'hulp'],
-    ['plank', 'romp', [20, 45]],
-    ['zijlig-been-heffen', 'hulp'],
+    ['back-squat', 'hoofd'],
+    ['bankdrukken-stang', 'hoofd'],
+    ['roeien-stang', 'hoofd'],
+    ['hip-thrust', 'hoofd'],
+    ['zijwaarts-heffen', 'hulp'],
+    ['biceps-curl', 'hulp'],
+    ['plank', 'romp', [30, 60]],
+    ['kuitheffen', 'hulp'],
   ],
   B: [
-    ['hip-thrust', 'hoofd'],
+    ['deadlift', 'hoofd'],
+    ['overhead-press', 'hoofd'],
+    ['optrekken-band', 'hoofd', [5, 10]],
     ['split-squat', 'hoofd'],
-    ['eenarmig-roeien', 'hoofd'],
-    ['schouderpers', 'hoofd'],
-    ['opdrukken', 'hoofd', [6, 15]],
-    ['hamstring-curl', 'hulp'],
+    ['schuin-bankdrukken', 'hulp'],
+    ['face-pull', 'hulp'],
+    ['triceps-liggend', 'hulp'],
     ['dead-bug', 'romp', [8, 12]],
   ],
 };
@@ -50,12 +53,10 @@ export function maakSessie(naam, profiel) {
   return regels;
 }
 
-// oefeningen die je per been of per arm doet: een set duurt dan twee keer zo lang
-const PER_KANT = new Set(['split-squat', 'eenarmig-roeien', 'gestrekt-been-heffen', 'zijlig-been-heffen', 'hamstring-curl']);
 // geschatte duur in minuten: werk ~45 s per set (per kant 90 s), plus rust tussen sets, plus ~1 min wisselen per oefening
 function duurMinuten(regels) {
   let sec = 0;
-  for (const r of regels) sec += r.rol === 'warm' ? r.min * 60 : r.sets * (PER_KANT.has(r.id) ? 90 : 45) + (r.sets - 1) * r.rust + 60;
+  for (const r of regels) sec += r.rol === 'warm' ? r.min * 60 : r.sets * (oefening(r.id).perKant ? 90 : 45) + (r.sets - 1) * r.rust + 60;
   return sec / 60;
 }
 export const duurSchatting = (regels) => Math.round(duurMinuten(regels) / 5) * 5;
@@ -78,7 +79,6 @@ export function voorstel(regel, trainingen) {
     const x = trainingen[i].oefeningen.find((e) => e.id === regel.id && e.sets.length);
     if (x) laatste = x;
   }
-  const knie = trainingen.at(-1)?.knie;
   if (!laatste) {
     return {
       kg: null, nieuw: true,
@@ -93,18 +93,16 @@ export function voorstel(regel, trainingen) {
   const gehaald = telt.length >= regel.sets && telt.every((s) => s[veld] >= regel.max);
   if (!gehaald) return { kg, gehaald: false, reden: '' };
   if (o.type === 'gewicht' && o.stap && kg != null) {
-    if (o.kniebelast && knie != null && knie >= 4) {
-      return { kg, gehaald: true, knieRem: true, reden: `Niet zwaarder: je kniescore was vorige keer ${knie}/10.` };
-    }
     return { kg: Math.round((kg + o.stap) * 100) / 100, gehaald: true, zwaarder: true, reden: `+${String(o.stap).replace('.', ',')} kg: vorige keer haalde je bij elke set ${regel.max}.` };
   }
-  if (o.type === 'gewicht') return { kg, gehaald: true, reden: `Je haalde bij elke set ${regel.max}. Zwaarder enkelgewicht? Pas het gewicht zelf aan.` };
+  if (o.type === 'gewicht') return { kg, gehaald: true, reden: `Je haalde bij elke set ${regel.max}. Kan het zwaarder? Pas het gewicht zelf aan.` };
   return { kg: null, gehaald: true, reden: `Je haalde bij elke set ${regel.max}. Mooi, houd dit vast of doe er iets meer.` };
 }
 
 export function bereikTekst(regel) {
   const o = oefening(regel.id);
-  const eenheid = o.type === 'tijd' ? 'min' : o.type === 'sec' ? 'sec' : o.id === 'dead-bug' ? 'per kant' : 'herh.';
+  const eenheid = o.type === 'tijd' ? 'min' : o.type === 'sec' ? 'sec' : 'herh.';
+  const kant = o.telPerKant ? ' per kant' : '';
   const bereik = regel.min === regel.max ? `${regel.min}` : `${regel.min}–${regel.max}`;
-  return regel.rol === 'warm' ? `${bereik} min` : `${regel.sets} × ${bereik} ${eenheid}`;
+  return regel.rol === 'warm' ? `${bereik} min` : `${regel.sets} × ${bereik} ${eenheid}${kant}`;
 }
