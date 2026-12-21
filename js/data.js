@@ -1,8 +1,24 @@
 // Oefeningen. De video staat in videos/<id>.mp4 (zie videos/README.md).
-// type: 'gewicht' = kg + herhalingen, 'herhalingen' = alleen herhalingen, 'tijd' = minuten.
-// Aantallen sets en herhalingen staan hier bewust niet: bespreek die met je fysiotherapeut.
+// type: 'gewicht' = kg + herhalingen, 'herhalingen' = alleen herhalingen, 'tijd' = minuten, 'sec' = seconden vasthouden.
+// stap: hoeveel kg zwaarder bij vooruitgang (kleinste stap met jouw schijven); null = niet automatisch zwaarder.
+// kgPer: 'dumbbell' als het gewicht per dumbbell geldt.
+// kniebelast: oefening die de knie belast; die wordt niet zwaarder als de kniescore vorige keer 4 of hoger was.
+// Sets en herhalingen komen uit het schema (js/schema.js).
 
-export const CATEGORIEEN = ['Warming-up', 'Benen', 'Heup en billen', 'Bovenlichaam'];
+export const CATEGORIEEN = ['Warming-up', 'Benen', 'Heup en billen', 'Bovenlichaam', 'Romp'];
+
+const EXTRA = {
+  'squat-naar-de-bank': { stap: 2.5, kniebelast: true },
+  'roemeense-deadlift': { stap: 2.5, kniebelast: true },
+  'hip-thrust': { stap: 2.5, kniebelast: true },
+  'split-squat': { stap: 2.5, kgPer: 'dumbbell', kniebelast: true },
+  'gestrekt-been-heffen': { stap: null, kniebelast: true },
+  'zijlig-been-heffen': { stap: null },
+  'hamstring-curl': { stap: null, kniebelast: true },
+  'dumbbell-bankdrukken': { stap: 2.5, kgPer: 'dumbbell' },
+  'eenarmig-roeien': { stap: 2.5 },
+  'schouderpers': { stap: 2.5, kgPer: 'dumbbell' },
+};
 
 export const OEFENINGEN = [
   {
@@ -157,6 +173,61 @@ export const OEFENINGEN = [
     ],
     aandacht: ['Schouderbladen naar achteren.', 'Gecontroleerd zakken.'],
   },
-];
+  {
+    id: 'eenarmig-roeien',
+    naam: 'Eenarmig roeien',
+    categorie: 'Bovenlichaam',
+    materiaal: 'Verstelbare bank, 1 dumbbell',
+    type: 'gewicht',
+    uitvoering: [
+      'Zet één knie en één hand op de platte bank. Andere voet op de vloer.',
+      'Pak de dumbbell met je vrije hand, arm gestrekt naar beneden.',
+      'Trek de dumbbell langs je zij omhoog tot je heup.',
+      'Laat rustig zakken. Wissel daarna van kant.',
+    ],
+    aandacht: ['Rug blijft recht en stil.', 'Trek met je elleboog, niet met je hand.'],
+  },
+  {
+    id: 'schouderpers',
+    naam: 'Schouderpers zittend',
+    categorie: 'Bovenlichaam',
+    materiaal: 'Verstelbare bank (rechtop), 2 dumbbells',
+    type: 'gewicht',
+    uitvoering: [
+      'Zet de rugleuning van de bank rechtop en ga zitten.',
+      'Houd de dumbbells op schouderhoogte, handpalmen naar voren.',
+      'Duw ze omhoog tot je armen bijna gestrekt zijn.',
+      'Laat ze rustig terugzakken naar schouderhoogte.',
+    ],
+    aandacht: ['Rug tegen de leuning.', 'Niet doorzakken in je onderrug.'],
+  },
+  {
+    id: 'plank',
+    naam: 'Plank',
+    categorie: 'Romp',
+    materiaal: 'Yogamat',
+    type: 'sec',
+    uitvoering: [
+      'Steun op je onderarmen en tenen. Ellebogen onder je schouders.',
+      'Maak een rechte lijn van hoofd tot hielen.',
+      'Houd deze houding vast en adem rustig door.',
+    ],
+    aandacht: ['Heupen niet laten zakken of omhoog steken.', 'Span je buik en billen aan.'],
+  },
+  {
+    id: 'dead-bug',
+    naam: 'Dead bug',
+    categorie: 'Romp',
+    materiaal: 'Yogamat',
+    type: 'herhalingen',
+    uitvoering: [
+      'Lig op je rug. Armen recht omhoog, knieën 90 graden gebogen boven je heupen.',
+      'Strek tegelijk je rechterarm naar achteren en je linkerbeen naar voren.',
+      'Kom terug en wissel: linkerarm en rechterbeen.',
+      'Tel één herhaling per kant.',
+    ],
+    aandacht: ['Onderrug blijft op de mat.', 'Rustig tempo.'],
+  },
+].map((o) => ({ stap: null, kgPer: null, kniebelast: false, ...o, ...(EXTRA[o.id] || {}) }));
 
 export const oefening = (id) => OEFENINGEN.find((o) => o.id === id);

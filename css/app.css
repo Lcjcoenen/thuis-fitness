@@ -158,3 +158,22 @@ input, select, textarea { border: 2px solid var(--lijn); border-radius: 14px; }
 dialog { border-radius: 24px; }
 .video { border-radius: 24px; }
 @media (prefers-reduced-motion: reduce) { .knop { transition: none; } }
+
+/* ---- schema */
+.schema-kaart h2 { margin: 0 0 4px; }
+.schema-lijst { list-style: none; padding: 0; margin: 12px 0 16px; }
+.schema-lijst li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--lijn); }
+.schema-lijst li:last-child { border-bottom: 0; }
+.schema-lijst li .sub { margin: 0; white-space: nowrap; }
+.omhoog { color: var(--goed); }
+.label.week { background: var(--pastel-3); color: var(--accent); }
+.doel { margin: 6px 0 2px; }
+.reden { font-size: 0.88rem; margin: 2px 0 8px; color: var(--sub); }
+.reden.omhoog { color: var(--goed); font-weight: 700; }
+.reden.rem { color: var(--waarsch-ink); font-weight: 700; }
+.veldkop { font-size: 0.9rem; color: var(--sub); margin: 16px 0 6px; }
+.segment label { position: relative; flex: 1; text-align: center; font-size: 0.9rem; padding: 10px 6px; border-radius: 12px; cursor: pointer; min-height: 44px; display: grid; place-items: center; }
+.segment label input { position: absolute; opacity: 0; pointer-events: none; }
+.segment label.actief { background: var(--kaart); color: var(--accent); font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.segment label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+.sets input::placeholder { color: var(--sub); opacity: 0.6; }

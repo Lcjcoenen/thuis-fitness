@@ -11,6 +11,7 @@ export const STANDAARD = {
   },
   trainingen: [],
   actief: null,
+  profiel: null,   // schema-instellingen: doel, keer per week, duur, lengte, gewicht
 };
 
 let state = null;
@@ -29,6 +30,7 @@ export function laad() {
   state.instellingen = { ...kopie(STANDAARD.instellingen), ...(state.instellingen || {}) };
   state.trainingen ||= [];
   if (state.actief === undefined) state.actief = null;
+  if (state.profiel === undefined) state.profiel = null;
   return state;
 }
 

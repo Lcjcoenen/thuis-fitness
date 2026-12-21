@@ -15,6 +15,10 @@ Zet hier per oefening één video neer, met precies deze bestandsnaam. De app to
 | Optrekken met band | `optrekken-band.mp4` |
 | Opdrukken | `opdrukken.mp4` |
 | Dumbbell bankdrukken | `dumbbell-bankdrukken.mp4` |
+| Eenarmig roeien | `eenarmig-roeien.mp4` |
+| Schouderpers zittend | `schouderpers.mp4` |
+| Plank | `plank.mp4` |
+| Dead bug | `dead-bug.mp4` |
 
 ## Houd de video's klein
 
