@@ -281,29 +281,21 @@ function viewSessie(id) {
   const recordVan = (oid) => Math.max(-Infinity, ...eerder.flatMap((e) => e.oefeningen.filter((x) => x.id === oid)).map((x) => maxKg(x) ?? -Infinity));
   const d = duurMin(t), sets = t.oefeningen.reduce((s, x) => s + x.sets.length, 0), tot = t.oefeningen.reduce((s, x) => s + volume(x), 0);
   let records = 0;
-  const kaarten = t.oefeningen.map((x) => {
+  // één regel per oefening: naam, sets kort, en een klein label (▲ / ▼ / record)
+  const kort = (o, sets) => {
+    const veld = veldVan(o), n = sets.map((z) => z[veld] ?? 0), kgs = [...new Set(sets.map((z) => z.kg).filter((v) => v != null))];
+    const eenheid = veld === 'min' ? ' min' : veld === 'sec' ? ' s' : '';
+    const deel = sets.length === 1 ? `${n[0]}${eenheid}` : n.every((v) => v === n[0]) ? `${sets.length} × ${n[0]}${eenheid}` : n.join(' · ') + eenheid;
+    return kgs.length === 1 ? `${deel} · ${nl(kgs[0])} kg` : kgs.length ? sets.map((z) => setTekst(o, z)).join(' · ') : deel;
+  };
+  const rijen = t.oefeningen.map((x) => {
     const o = oefening(x.id); if (!o) return '';
     const veld = veldVan(o), v = vorigeVan(x.id), kg = maxKg(x), kgV = maxKg(v);
-    const labels = [];
-    if (o.type === 'gewicht' && kg != null) {
-      const rec = recordVan(x.id);
-      if (v && kg > rec) { labels.push('<span class="label record">nieuw record</span>'); records++; }
-      if (kgV != null && kg !== kgV) labels.push(`<span class="label ${kg > kgV ? 'beter' : 'minder'}">${kg > kgV ? '▲' : '▼'} ${nl(Math.abs(kg - kgV))} kg</span>`);
-    } else if (v) {
-      const n = maxVeld(x, veld), nV = maxVeld(v, veld);
-      if (n != null && nV != null && n !== nV) labels.push(`<span class="label ${n > nV ? 'beter' : 'minder'}">${n > nV ? '▲' : '▼'} ${Math.abs(n - nV)} ${veld === 'reps' ? 'herh.' : veld}</span>`);
-    }
-    if (!v) labels.push('<span class="label nieuw">eerste keer</span>');
-    const D = x.doel;
-    const doelTekst = D && D.rol !== 'warm' ? (x.sets.length >= D.sets && x.sets.every((s) => (s[veld] ?? 0) >= D.max)
-      ? `<p class="reden omhoog">${o.type === 'gewicht' && o.stap ? 'Doel gehaald: volgende keer stelt de app zwaarder voor.' : 'Doel gehaald!'}</p>`
-      : `<p class="reden">Doel: ${bereikTekst(D)}</p>`) : '';
-    return `<div class="kaart">
-      <div class="rij"><a href="#/oefening/${o.id}"><strong>${o.naam}</strong></a><span class="labels">${labels.join('')}</span></div>
-      <p>${x.sets.map((s) => setTekst(o, s)).join(' · ')}</p>
-      ${volume(x) ? `<p class="sub">${nl(Math.round(volume(x)))} kg getild</p>` : ''}
-      ${doelTekst}
-    </div>`;
+    let label = '';
+    if (o.type === 'gewicht' && kg != null && v && kg > recordVan(x.id)) { label = '<span class="label record">record</span>'; records++; }
+    else if (o.type === 'gewicht' && kg != null && kgV != null && kg !== kgV) label = `<span class="label ${kg > kgV ? 'beter' : 'minder'}">${kg > kgV ? '▲' : '▼'} ${nl(Math.abs(kg - kgV))} kg</span>`;
+    else if (o.type !== 'gewicht' && v) { const n = maxVeld(x, veld), nV = maxVeld(v, veld); if (n != null && nV != null && n !== nV) label = `<span class="label ${n > nV ? 'beter' : 'minder'}">${n > nV ? '▲' : '▼'} ${Math.abs(n - nV)}</span>`; }
+    return `<li><a href="#/oefening/${o.id}">${o.naam}</a><span class="sub">${kort(o, x.sets)}</span>${label}</li>`;
   }).join('');
   return `<a href="#/training" class="terug">‹ Training</a>
   <h1>${datum(t.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
@@ -318,8 +310,7 @@ function viewSessie(id) {
     ${records ? `<p class="reden omhoog">${records === 1 ? '1 nieuw record' : `${records} nieuwe records`}!</p>` : ''}
     ${t.notitie ? `<p>“${esc(t.notitie)}”</p>` : ''}
   </div>
-  ${kaarten}
-  <p class="sub">"Kg getild" = gewicht × herhalingen, opgeteld (bij twee dumbbells tellen beide mee). Vergelijking = zwaarste set ten opzichte van de vorige keer.</p>
+  <div class="kaart"><ul class="sessie-lijst">${rijen}</ul></div>
   <div class="knoppen"><a class="knop" href="#/training">Klaar</a><button class="knop licht" data-actie="verwijder-training" data-id="${t.id}">Training verwijderen</button></div>`;
 }
 bind.sessie = () => {
