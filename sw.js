@@ -1,7 +1,7 @@
 // Service worker: de app werkt ook zonder internet.
 // Verhoog VERSIE bij elke nieuwe uitrol, dan halen toestellen de nieuwe bestanden op.
 // Video's gaan niet via deze cache: die bewaart de browser zelf (zie firebase.json, Cache-Control).
-const VERSIE = 'tf-v5';
+const VERSIE = 'tf-v6';
 const BESTANDEN = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/plates.js', 'js/chart.js', 'js/schema.js',

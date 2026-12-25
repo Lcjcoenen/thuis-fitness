@@ -30,13 +30,15 @@ const ROUTES = {
   calculator: viewCalculator,
   instellingen: viewInstellingen,
   schema: viewSchema,
+  sessie: viewSessie,
+  geschiedenis: viewGeschiedenis,
 };
 function render() {
   const [naam, arg] = (location.hash.replace(/^#\/?/, '') || 'training').split('/');
   const view = ROUTES[naam] || viewTraining;
   $('#main').onclick = $('#main').oninput = null;
   $('#main').innerHTML = view(decodeURIComponent(arg || ''));
-  const tab = { oefening: 'oefeningen', schema: 'training' }[naam] || naam || 'training';
+  const tab = { oefening: 'oefeningen', schema: 'training', sessie: 'training', geschiedenis: 'training' }[naam] || naam || 'training';
   $$('.tab').forEach((t) => t.classList.toggle('actief', t.dataset.tab === tab));
   bind[naam]?.(decodeURIComponent(arg || ''));
   window.scrollTo(0, 0);
@@ -113,13 +115,8 @@ function viewTraining() {
     <h1>Training</h1>
     ${schemaKaart()}
     ${S.profiel ? '' : '<button class="knop licht" data-actie="start">Vrije training starten</button>'}
-    <h2>Laatste trainingen</h2>
-    ${laatste.length ? laatste.map((t) => `
-      <div class="kaart">
-        <div class="rij"><strong>${datum(t.start)}${t.sessie ? ` · training ${t.sessie}` : ''}</strong></div>
-        <p class="sub">${t.oefeningen.map((x) => esc(oefening(x.id)?.naam || x.id)).join(', ') || 'Geen oefeningen'}</p>
-        ${t.notitie ? `<p class="sub">“${esc(t.notitie)}”</p>` : ''}
-      </div>`).join('') : '<p class="leeg">Nog geen trainingen. Start je eerste training hierboven.</p>'}`;
+    <div class="rij"><h2>Laatste trainingen</h2>${S.trainingen.length > 5 ? '<a href="#/geschiedenis">Alle trainingen ›</a>' : ''}</div>
+    ${laatste.length ? laatste.map(trainingKaart).join('') : '<p class="leeg">Nog geen trainingen. Start je eerste training hierboven.</p>'}`;
   }
   return `
     <div class="rij"><h1>Training${A.sessie ? ` ${A.sessie}` : ''}</h1><span class="sub">gestart ${new Date(A.start).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}</span></div>
@@ -217,7 +214,8 @@ bind.training = () => {
     t.oefeningen = t.oefeningen.map((x) => ({ ...x, sets: x.sets.filter((s) => s.reps != null || s.min != null || s.sec != null) }))
       .filter((x) => x.sets.length);
     S.trainingen.push(t); S.actief = null; stopTimer();
-    opslaan(); melding('Training opgeslagen.'); render();
+    opslaan(); melding('Training opgeslagen.');
+    location.hash = `#/sessie/${t.id}`;   // meteen de samenvatting tonen
   };
 };
 
@@ -245,6 +243,92 @@ function piep() {
   } catch { /* geen geluid mogelijk */ }
   navigator.vibrate?.([200, 100, 200]);
 }
+
+// ------------------------------------------------------------------ samenvatting per training
+const DUMBBELL_PAAR = new Set(['split-squat', 'kuitheffen', 'dumbbell-bankdrukken', 'schuin-bankdrukken', 'schouderpers', 'zijwaarts-heffen', 'biceps-curl', 'hamer-curl', 'triceps-liggend']);
+const maxKg = (x) => { const k = (x?.sets || []).map((s) => s.kg).filter((v) => v != null); return k.length ? Math.max(...k) : null; };
+const maxVeld = (x, veld) => { const k = (x?.sets || []).map((s) => s[veld]).filter((v) => v != null); return k.length ? Math.max(...k) : null; };
+const veldVan = (o) => (o.type === 'tijd' ? 'min' : o.type === 'sec' ? 'sec' : 'reps');
+// totaal getild gewicht van één oefening: kg × herhalingen per set (bij twee dumbbells tellen beide mee)
+const volume = (x) => (x.sets || []).reduce((s, z) => s + (z.kg || 0) * (z.reps || 0) * (DUMBBELL_PAAR.has(x.id) ? 2 : 1), 0);
+function duurMin(t) { return t.eind ? Math.max(1, Math.round((new Date(t.eind) - new Date(t.start)) / 60000)) : null; }
+
+function trainingKaart(t) {
+  const d = duurMin(t), v = t.oefeningen.reduce((s, x) => s + volume(x), 0);
+  return `<a class="kaart link" href="#/sessie/${t.id}">
+    <div class="rij"><strong>${datum(t.start)}${t.sessie ? ` · training ${t.sessie}` : ''}</strong><span class="sub">›</span></div>
+    <p class="sub">${t.oefeningen.length} oefeningen${d ? ` · ${d} min` : ''}${v ? ` · ${nl(Math.round(v))} kg getild` : ''}</p>
+    ${t.notitie ? `<p class="sub">“${esc(t.notitie)}”</p>` : ''}
+  </a>`;
+}
+
+function viewGeschiedenis() {
+  const lijst = [...S.trainingen].reverse();
+  let maand = '';
+  return `<a href="#/training" class="terug">‹ Training</a><h1>Alle trainingen</h1>
+  ${lijst.length ? lijst.map((t) => {
+    const m = new Date(t.start).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+    const kop = m !== maand ? `<h2>${m[0].toUpperCase() + m.slice(1)}</h2>` : ''; maand = m;
+    return kop + trainingKaart(t);
+  }).join('') : '<p class="leeg">Nog geen trainingen.</p>'}`;
+}
+
+function viewSessie(id) {
+  const i = S.trainingen.findIndex((t) => t.id === id);
+  if (i < 0) return '<a href="#/training" class="terug">‹ Training</a><p>Deze training bestaat niet (meer).</p>';
+  const t = S.trainingen[i], eerder = S.trainingen.slice(0, i);
+  const vorigeVan = (oid) => { for (let j = eerder.length - 1; j >= 0; j--) { const x = eerder[j].oefeningen.find((e) => e.id === oid && e.sets.length); if (x) return x; } return null; };
+  const recordVan = (oid) => Math.max(-Infinity, ...eerder.flatMap((e) => e.oefeningen.filter((x) => x.id === oid)).map((x) => maxKg(x) ?? -Infinity));
+  const d = duurMin(t), sets = t.oefeningen.reduce((s, x) => s + x.sets.length, 0), tot = t.oefeningen.reduce((s, x) => s + volume(x), 0);
+  let records = 0;
+  const kaarten = t.oefeningen.map((x) => {
+    const o = oefening(x.id); if (!o) return '';
+    const veld = veldVan(o), v = vorigeVan(x.id), kg = maxKg(x), kgV = maxKg(v);
+    const labels = [];
+    if (o.type === 'gewicht' && kg != null) {
+      const rec = recordVan(x.id);
+      if (v && kg > rec) { labels.push('<span class="label record">nieuw record</span>'); records++; }
+      if (kgV != null && kg !== kgV) labels.push(`<span class="label ${kg > kgV ? 'beter' : 'minder'}">${kg > kgV ? '▲' : '▼'} ${nl(Math.abs(kg - kgV))} kg</span>`);
+    } else if (v) {
+      const n = maxVeld(x, veld), nV = maxVeld(v, veld);
+      if (n != null && nV != null && n !== nV) labels.push(`<span class="label ${n > nV ? 'beter' : 'minder'}">${n > nV ? '▲' : '▼'} ${Math.abs(n - nV)} ${veld === 'reps' ? 'herh.' : veld}</span>`);
+    }
+    if (!v) labels.push('<span class="label nieuw">eerste keer</span>');
+    const D = x.doel;
+    const doelTekst = D && D.rol !== 'warm' ? (x.sets.length >= D.sets && x.sets.every((s) => (s[veld] ?? 0) >= D.max)
+      ? `<p class="reden omhoog">${o.type === 'gewicht' && o.stap ? 'Doel gehaald: volgende keer stelt de app zwaarder voor.' : 'Doel gehaald!'}</p>`
+      : `<p class="reden">Doel: ${bereikTekst(D)}</p>`) : '';
+    return `<div class="kaart">
+      <div class="rij"><a href="#/oefening/${o.id}"><strong>${o.naam}</strong></a><span class="labels">${labels.join('')}</span></div>
+      <p>${x.sets.map((s) => setTekst(o, s)).join(' · ')}</p>
+      ${volume(x) ? `<p class="sub">${nl(Math.round(volume(x)))} kg getild</p>` : ''}
+      ${doelTekst}
+    </div>`;
+  }).join('');
+  return `<a href="#/training" class="terug">‹ Training</a>
+  <h1>${datum(t.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+  <div class="kaart samenvatting">
+    ${t.sessie ? `<p class="sub">Training ${t.sessie}</p>` : ''}
+    <div class="cijfers">
+      <div><b>${d ?? '–'}</b><span>${d === 1 ? 'minuut' : 'minuten'}</span></div>
+      <div><b>${t.oefeningen.length}</b><span>oefeningen</span></div>
+      <div><b>${sets}</b><span>sets</span></div>
+      <div><b>${tot ? nl(Math.round(tot)) : '–'}</b><span>kg getild</span></div>
+    </div>
+    ${records ? `<p class="reden omhoog">${records === 1 ? '1 nieuw record' : `${records} nieuwe records`}!</p>` : ''}
+    ${t.notitie ? `<p>“${esc(t.notitie)}”</p>` : ''}
+  </div>
+  ${kaarten}
+  <p class="sub">"Kg getild" = gewicht × herhalingen, opgeteld (bij twee dumbbells tellen beide mee). Vergelijking = zwaarste set ten opzichte van de vorige keer.</p>
+  <div class="knoppen"><a class="knop" href="#/training">Klaar</a><button class="knop licht" data-actie="verwijder-training" data-id="${t.id}">Training verwijderen</button></div>`;
+}
+bind.sessie = () => {
+  $('#main').onclick = (e) => {
+    const b = e.target.closest('[data-actie="verwijder-training"]'); if (!b) return;
+    if (!confirm('Deze training verwijderen? Dit kun je niet ongedaan maken.')) return;
+    S.trainingen = S.trainingen.filter((t) => t.id !== b.dataset.id); opslaan(); melding('Training verwijderd.'); location.hash = '#/training';
+  };
+};
 
 // ------------------------------------------------------------------ oefeningen
 function viewOefeningen() {

@@ -11,6 +11,7 @@ Persoonlijke trainingsapp voor thuis. Werkt in de browser en is te installeren o
 - **Schema (automatisch):** kies doel, keer per week en duur. De app maakt full-body training A en B die elkaar afwisselen, zet sets, herhalingen en gewicht klaar en maakt het vanzelf zwaarder (zie hieronder).
 - **Training:** oefeningen toevoegen, sets met gewicht en herhalingen invullen, rusttimer. De waarden van de vorige keer worden alvast ingevuld.
 - **Notitie:** na elke training kun je een korte notitie toevoegen.
+- **Samenvatting per training:** duur, aantal oefeningen en sets, kg getild, records en vergelijking met de vorige keer. Direct na het afronden, en later via Laatste trainingen of Alle trainingen.
 - **Oefeningen:** uitleg, aandachtspunten en een video per oefening (zie `videos/README.md`).
 - **Voortgang:** per oefening het zwaarste gewicht (of herhalingen, seconden of minuten) en je lichaamsgewicht.
 - **Schijvencalculator:** welke schijven per kant, voor de halterstang, 1 dumbbell of 2 dumbbells, met je eigen voorraad schijven.
