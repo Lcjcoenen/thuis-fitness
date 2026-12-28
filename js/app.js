@@ -202,7 +202,8 @@ bind.training = () => {
   if (sel) sel.onchange = () => {
     if (!sel.value) return;
     const vorig = vorigeSets(sel.value);
-    S.actief.oefeningen.push({ id: sel.value, sets: vorig ? vorig.sets.map((s) => ({ ...s })) : [{}] });
+    const vk = oefening(sel.value).vastKg;
+    S.actief.oefeningen.push({ id: sel.value, sets: vorig ? vorig.sets.map((s) => ({ ...s })) : [vk ? { kg: vk } : {}] });
     opslaan(); render();
   };
   const dlg = $('#afrond');

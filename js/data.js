@@ -4,14 +4,17 @@
 // kgPer: 'dumbbell' als het gewicht per dumbbell geldt.
 // perKant: je doet de oefening per been/arm/kant (een set duurt dan langer).
 // telPerKant: herhalingen of seconden tellen per kant.
+// vastKg: vast gewicht (kettlebell); wordt alvast ingevuld en niet automatisch zwaarder.
 // Sets en herhalingen komen uit het schema (js/schema.js).
 
-export const CATEGORIEEN = ['Warming-up', 'Benen', 'Heup en billen', 'Borst', 'Rug', 'Schouders', 'Armen', 'Romp'];
+export const CATEGORIEEN = ['Warming-up', 'Benen', 'Heup en billen', 'Borst', 'Rug', 'Schouders', 'Armen', 'Romp', 'Kettlebell'];
 
 const O = (id, naam, categorie, materiaal, type, uitvoering, aandacht, extra = {}) =>
-  ({ id, naam, categorie, materiaal, type, uitvoering, aandacht, stap: null, kgPer: null, perKant: false, telPerKant: false, ...extra });
+  ({ id, naam, categorie, materiaal, type, uitvoering, aandacht, stap: null, kgPer: null, perKant: false, telPerKant: false, vastKg: null, ...extra });
 const DB = { stap: 2.5, kgPer: 'dumbbell' };
 const STANG = { stap: 2.5 };
+// kettlebell van 12 kg: vast gewicht, vooruitgang gaat via meer herhalingen of seconden
+const KB = { vastKg: 12 };
 
 export const OEFENINGEN = [
   // ---------------------------------------------------------------- warming-up
@@ -152,6 +155,33 @@ export const OEFENINGEN = [
     ['Zit op de mat met gebogen knieën, voeten op de vloer.', 'Leun iets achterover met een rechte rug en houd een schijf voor je borst.',
       'Draai je bovenlichaam naar links en dan naar rechts.'],
     ['Rug blijft recht.', 'Draai vanuit je romp, niet alleen je armen.'], { telPerKant: true }),
+  // ---------------------------------------------------------------- kettlebell (12 kg)
+  O('kb-swing', 'Kettlebell swing', 'Kettlebell', 'Kettlebell 12 kg', 'gewicht',
+    ['Sta met je voeten iets breder dan je heupen, de kettlebell een stukje voor je op de vloer.',
+      'Buig door je heupen (niet diep zitten), pak de kettlebell met twee handen en zwaai hem tussen je benen naar achteren.',
+      'Duw je heupen krachtig naar voren en sta rechtop: de kettlebell zwaait door tot borsthoogte.',
+      'Laat hem terugzwaaien tussen je benen en ga meteen door met de volgende herhaling.'],
+    ['De kracht komt uit je heupen, niet uit je armen.', 'Rug recht, borst omhoog.', 'Bovenin even je billen aanspannen, niet achterover leunen.'], KB),
+  O('goblet-squat', 'Goblet squat', 'Kettlebell', 'Kettlebell 12 kg', 'gewicht',
+    ['Houd de kettlebell met twee handen aan de handgreep voor je borst.', 'Voeten iets breder dan je heupen, tenen iets naar buiten.',
+      'Zak rustig door je heupen en knieën te buigen, ellebogen tussen je knieën.', 'Duw via je hele voet weer omhoog.'],
+    ['Borst omhoog, rug recht.', 'Knieën in de richting van je tenen.', 'Hielen op de vloer.'], KB),
+  O('suitcase-carry', 'Suitcase carry', 'Kettlebell', 'Kettlebell 12 kg', 'sec',
+    ['Pak de kettlebell in één hand, zoals een koffer.', 'Loop rustig rond (of op de plek), rechtop.', 'Wissel na de tijd van hand.'],
+    ['Niet naar de kant van de kettlebell hangen.', 'Schouders recht, buik aangespannen.'], { ...KB, perKant: true, telPerKant: true }),
+  O('kb-press', 'Eenarmige press', 'Kettlebell', 'Kettlebell 12 kg', 'gewicht',
+    ['Houd de kettlebell op schouderhoogte, de bol rust op de buitenkant van je onderarm.', 'Span je buik en billen aan.',
+      'Druk de kettlebell recht omhoog tot je arm gestrekt is.', 'Laat hem rustig zakken naar je schouder. Wissel na de set van arm.'],
+    ['Niet achterover of opzij leunen.', 'Pols recht.'], { ...KB, perKant: true, telPerKant: true }),
+  O('kb-clean', 'Kettlebell clean', 'Kettlebell', 'Kettlebell 12 kg', 'gewicht',
+    ['Zet de kettlebell tussen je voeten. Buig door je heupen en pak hem met één hand.',
+      'Zwaai hem kort tussen je benen naar achteren en duw je heupen naar voren.',
+      'Trek de kettlebell dicht langs je lichaam omhoog en vang hem op je schouder, bol op je onderarm.', 'Laat hem gecontroleerd terugzakken. Wissel na de set van arm.'],
+    ['Kettlebell blijft dicht bij je lichaam, zodat hij niet op je onderarm klapt.', 'Kracht uit je heupen.'], { ...KB, perKant: true, telPerKant: true }),
+  O('halo', 'Halo', 'Kettlebell', 'Kettlebell 12 kg', 'gewicht',
+    ['Houd de kettlebell ondersteboven aan de zijkanten van de handgreep, voor je borst.',
+      'Draai hem in een rondje om je hoofd, dicht langs je hoofd.', 'Draai daarna de andere kant op. Eén rondje = één herhaling per kant.'],
+    ['Romp blijft stil, buik aangespannen.', 'Rustig tempo.'], { ...KB, telPerKant: true }),
 ];
 
 export const oefening = (id) => OEFENINGEN.find((o) => o.id === id);

@@ -27,7 +27,7 @@ Persoonlijke trainingsapp voor thuis. Werkt in de browser en is te installeren o
 
 ## Apparatuur
 
-Squatrek met olympische halterstang, verstelbare bank, 2 korte dumbbell-stangen (50 mm), schijven, optrekstang met weerstandsband, opdrukbord, yogamat, enkelgewichten, crosstrainer.
+Squatrek met olympische halterstang, verstelbare bank, 2 korte dumbbell-stangen (50 mm), schijven, optrekstang met weerstandsband, opdrukbord, yogamat, enkelgewichten, kettlebell 12 kg, crosstrainer.
 
 ## Let op
 

@@ -38,6 +38,12 @@ Zet hier per oefening één video neer, met precies deze bestandsnaam. De app to
 | Bird dog | `bird-dog.mp4` |
 | Knieheffen aan de stang | `knieheffen-stang.mp4` |
 | Russian twist | `russian-twist.mp4` |
+| Kettlebell swing | `kb-swing.mp4` |
+| Goblet squat | `goblet-squat.mp4` |
+| Suitcase carry | `suitcase-carry.mp4` |
+| Eenarmige press | `kb-press.mp4` |
+| Kettlebell clean | `kb-clean.mp4` |
+| Halo | `halo.mp4` |
 
 ## Houd de video's klein
 
